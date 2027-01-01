@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>本地文件归档与报销资料看板</title>
+<style>
+  :root {
+    --bg: #F6F7F5;
+    --surface: #FFFFFF;
+    --ink: #1B1F1E;
+    --muted: #5F6B68;
+    --line: #E3E7E4;
+    --accent: #256352;
+    --accent-soft: #E9F3EF;
+    --warm: #C85C28;
+    --warm-soft: #FDF0E9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    padding: 28px 20px 56px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  .sub { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: #BCC5C0; background: #FAFBF9; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .btn-primary:hover { background: #1E5244; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .kpi-label { font-size: 12.5px; color: var(--muted); }
+  .kpi-val { font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }
+  .kpi-val.money { color: var(--warm); }
+  .kpi-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(27, 31, 30, 0.03);
+  }
+  .filters {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: #FCFDFC;
+  }
+  .search-input {
+    flex: 1 1 260px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 14px;
+    outline: none;
+    background: #FFFFFF;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  select {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    background: #FFFFFF;
+    color: var(--ink);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    background: #FFFFFF;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    background: #F9FAF9;
+    color: var(--muted);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .cat-bars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    background: #FAFBF9;
+  }
+  .bar-item {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .bar-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+  .bar-track { height: 6px; border-radius: 99px; background: #ECEFED; margin: 7px 0 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+  .bar-sub { font-size: 11.5px; color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    padding: 12px 14px;
+    background: #F8FAF9;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12.5px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #EEF1EF;
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FBFDFC; }
+  .new-name { font-weight: 600; color: var(--ink); word-break: break-all; }
+  .old-name { font-size: 12px; color: #8B9692; margin-top: 3px; word-break: break-all; }
+  .summary-text { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .tag-money {
+    background: var(--warm-soft);
+    color: var(--warm);
+    font-variant-numeric: tabular-nums;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; white-space: nowrap; }
+  .empty { padding: 40px 18px; text-align: center; color: var(--muted); }
+  .footer { margin-top: 14px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 780px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="badge">● 离线单文件看板 · 无需联网与服务器</div>
+      <h1>本地文件归档与报销资料看板</h1>
+      <p class="sub">源目录：<code>sample-messy-folder</code> → 归档目录：<code>organized</code> · 生成时间：2026-12-30 21:15</p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="resetFilters()">重置筛选</button>
+      <button class="btn btn-primary" onclick="exportCSV()">导出当前筛选 CSV</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">已归档文件总数</div>
+      <div class="kpi-val" id="kpi-count">0</div>
+      <div class="kpi-note" id="kpi-shown">当前显示 0 份</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">已识别金额汇总</div>
+      <div class="kpi-val money" id="kpi-money">¥0.00</div>
+      <div class="kpi-note" id="kpi-money-count">含金额票据 0 份</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">自动归类目录数</div>
+      <div class="kpi-val" id="kpi-cats">0</div>
+      <div class="kpi-note">按日期 + 主题统一重命名</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">时间跨度</div>
+      <div class="kpi-val" id="kpi-span" style="font-size:18px;padding-top:6px;">-</div>
+      <div class="kpi-note">优先读取正文与票面日期</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <input id="q" class="search-input" type="search" placeholder="搜索文件名、原文件名、内容摘要（如：高铁、酒店、合同、体检）…" oninput="render()" />
+      <select id="month" onchange="render()"><option value="">全部月份</option></select>
+      <select id="only-money" onchange="render()">
+        <option value="all">全部文件</option>
+        <option value="money">仅看含金额票据</option>
+      </select>
+    </div>
+    <div class="chips" id="cat-chips"></div>
+    <div class="cat-bars" id="cat-bars"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>归类</th>
+            <th>规范新文件名 / 原乱名与摘要</th>
+            <th>识别金额</th>
+            <th>类型与大小</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>提示：本看板数据全部保存在当前本地 HTML 文件中，无任何云端上传。</span>
+    <span>由 antigravity-guide-zh · Demo 01 自动生成</span>
+  </div>
+</div>
+
+<script>
+const RECORDS = [{"id": 10, "originalName": "新建笔记_读书计划20261228.txt", "newName": "2026-12-28_新建笔记_读书计划.txt", "category": "04_工作文档与会议", "categoryLabel": "工作文档与会议", "date": "2026-12-28", "month": "2026-12", "ext": "TXT", "sizeBytes": 312, "sizeText": "312 B", "amount": null, "summary": "2027年个人读书与学习清单 · 更新日期：2026-12-28 · 效率与工具：搭建一套自动整理本地文档的工作流；", "relativePath": "organized/04_工作文档与会议/2026-12-28_新建笔记_读书计划.txt"}, {"id": 8, "originalName": "周报_12月第4周_最终版.md", "newName": "2026-12-25_周报_12月第4周.md", "category": "04_工作文档与会议", "categoryLabel": "工作文档与会议", "date": "2026-12-25", "month": "2026-12", "ext": "MD", "sizeBytes": 294, "sizeText": "294 B", "amount": null, "summary": "2026年第51周工作周报 · 日期：2026-12-25 · 本周完成：", "relativePath": "organized/04_工作文档与会议/2026-12-25_周报_12月第4周.md"}, {"id": 1, "originalName": "12月水电宽带账单_20261220.csv", "newName": "2026-12-20_12月水电宽带账单.csv", "category": "03_个人证照与账单", "categoryLabel": "个人证照与账单", "date": "2026-12-20", "month": "2026-12", "ext": "CSV", "sizeBytes": 199, "sizeText": "199 B", "amount": 413.4, "summary": "项目,账期,金额,缴费状态 · 电费,2026-12,216.40,已自动扣款 · 燃气费,2026-12,68.00,已自动扣款", "relativePath": "organized/03_个人证照与账单/2026-12-20_12月水电宽带账单.csv"}, {"id": 11, "originalName": "机票_深圳出差_最终版.txt", "newName": "2026-12-18_机票_深圳出差.txt", "category": "01_发票与报销", "categoryLabel": "发票与报销", "date": "2026-12-18", "month": "2026-12", "ext": "TXT", "sizeBytes": 180, "sizeText": "180 B", "amount": 1240.0, "summary": "民航电子客票行程单（模拟脱敏样例） · 日期：2026-12-18 · 航段：上海浦东 → 深圳宝安 经济舱", "relativePath": "organized/01_发票与报销/2026-12-18_机票_深圳出差.txt"}, {"id": 7, "originalName": "会议纪要_乱七八糟_20261215.md", "newName": "2026-12-15_会议纪要_乱七八糟.md", "category": "04_工作文档与会议", "categoryLabel": "工作文档与会议", "date": "2026-12-15", "month": "2026-12", "ext": "MD", "sizeBytes": 342, "sizeText": "342 B", "amount": null, "summary": "12月产品增长例会纪要 · 日期：2026-12-15 · 参会：产品组、运营组、数据组", "relativePath": "organized/04_工作文档与会议/2026-12-15_会议纪要_乱七八糟.md"}, {"id": 4, "originalName": "Screenshot_20261214_会议白板.svg", "newName": "2026-12-14_会议白板.svg", "category": "05_截图与图片素材", "categoryLabel": "截图与图片素材", "date": "2026-12-14", "month": "2026-12", "ext": "SVG", "sizeBytes": 1487, "sizeText": "1.5 KB", "amount": null, "summary": "二进制/媒体文件（SVG）", "relativePath": "organized/05_截图与图片素材/2026-12-14_会议白板.svg"}, {"id": 6, "originalName": "invoice_office_20261212.txt", "newName": "2026-12-12_invoice_office.txt", "category": "01_发票与报销", "categoryLabel": "发票与报销", "date": "2026-12-12", "month": "2026-12", "ext": "TXT", "sizeBytes": 189, "sizeText": "189 B", "amount": 459.0, "summary": "办公耗材采购电子发票（模拟脱敏样例） · 开票日期：2026-12-12 · 商品：人体工学支架 + Type-C 扩展坞", "relativePath": "organized/01_发票与报销/2026-12-12_invoice_office.txt"}, {"id": 13, "originalName": "设计报价单_final_final(2).txt", "newName": "2026-12-09_设计报价单_final_final.txt", "category": "02_合同与协议", "categoryLabel": "合同与协议", "date": "2026-12-09", "month": "2026-12", "ext": "TXT", "sizeBytes": 233, "sizeText": "233 B", "amount": 6500.0, "summary": "年度活动视觉设计外包报价单（模拟脱敏样例） · 日期：2026-12-09 · 供应商：青木视觉工作室", "relativePath": "organized/02_合同与协议/2026-12-09_设计报价单_final_final.txt"}, {"id": 9, "originalName": "新建文本文档_团建吃饭发票.txt", "newName": "2026-12-03_团建吃饭发票.txt", "category": "01_发票与报销", "categoryLabel": "发票与报销", "date": "2026-12-03", "month": "2026-12", "ext": "TXT", "sizeBytes": 161, "sizeText": "161 B", "amount": 362.0, "summary": "餐饮电子发票（模拟脱敏样例） · 开票日期：2026-12-03 · 商户：外婆家餐饮有限公司", "relativePath": "organized/01_发票与报销/2026-12-03_团建吃饭发票.txt"}, {"id": 3, "originalName": "20261119打车行程单_final_v2.txt", "newName": "2026-11-19_打车行程单_final.txt", "category": "01_发票与报销", "categoryLabel": "发票与报销", "date": "2026-11-19", "month": "2026-11", "ext": "TXT", "sizeBytes": 225, "sizeText": "225 B", "amount": 128.5, "summary": "滴滴出行电子行程报销单（模拟脱敏样例） · 日期：2026-11-19 · 行程：杭州东站 → 滨江园区 → 酒店（共 3 笔快车）", "relativePath": "organized/01_发票与报销/2026-11-19_打车行程单_final.txt"}, {"id": 5, "originalName": "WechatIMG_20261118_酒店发票(1).txt", "newName": "2026-11-18_酒店发票.txt", "category": "01_发票与报销", "categoryLabel": "发票与报销", "date": "2026-11-18", "month": "2026-11", "ext": "TXT", "sizeBytes": 250, "sizeText": "250 B", "amount": 796.0, "summary": "电子普通发票（模拟脱敏样例） · 开票日期：2026-11-18 · 销方名称：华住星程酒店（杭州西湖店）", "relativePath": "organized/01_发票与报销/2026-11-18_酒店发票.txt"}, {"id": 14, "originalName": "高铁行程单_未命名.txt", "newName": "2026-11-17_高铁行程单_未命名.txt", "category": "01_发票与报销", "categoryLabel": "发票与报销", "date": "2026-11-17", "month": "2026-11", "ext": "TXT", "sizeBytes": 198, "sizeText": "198 B", "amount": 73.0, "summary": "铁路电子客票报销凭证（模拟脱敏样例） · 乘车日期：2026-11-17 · 车次：G7315 上海虹桥 → 杭州东 二等座", "relativePath": "organized/01_发票与报销/2026-11-17_高铁行程单_未命名.txt"}, {"id": 2, "originalName": "20261108体检摘要_备份.md", "newName": "2026-11-08_体检摘要_备份.md", "category": "03_个人证照与账单", "categoryLabel": "个人证照与账单", "date": "2026-11-08", "month": "2026-11", "ext": "MD", "sizeBytes": 293, "sizeText": "293 B", "amount": null, "summary": "年度体检报告核心指标摘录（模拟脱敏样例） · 体检日期：2026-11-08 · 机构：某市立医院体检中心", "relativePath": "organized/03_个人证照与账单/2026-11-08_体检摘要_备份.md"}, {"id": 12, "originalName": "租房合同_续签_v3修改版.md", "newName": "2026-10-25_租房合同_续签.md", "category": "02_合同与协议", "categoryLabel": "合同与协议", "date": "2026-10-25", "month": "2026-10", "ext": "MD", "sizeBytes": 242, "sizeText": "242 B", "amount": 4800.0, "summary": "房屋租赁续约协议摘要（模拟脱敏样例） · 签署日期：2026-10-25 · 租期：2026-11-01 至 2027-10-31", "relativePath": "organized/02_合同与协议/2026-10-25_租房合同_续签.md"}];
+let activeCategory = 'ALL';
+
+function initControls() {
+  const months = [...new Set(RECORDS.map(r => r.month))].sort().reverse();
+  const monthSel = document.getElementById('month');
+  months.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m;
+    opt.textContent = m;
+    monthSel.appendChild(opt);
+  });
+  renderChips();
+  render();
+}
+
+function renderChips() {
+  const cats = ['ALL', ...[...new Set(RECORDS.map(r => r.category))].sort()];
+  const box = document.getElementById('cat-chips');
+  box.innerHTML = '';
+  cats.forEach(c => {
+    const count = c === 'ALL' ? RECORDS.length : RECORDS.filter(r => r.category === c).length;
+    const label = c === 'ALL' ? '全部类别' : c.replace(/^\d+_/, '');
+    const btn = document.createElement('button');
+    btn.className = 'chip' + (activeCategory === c ? ' active' : '');
+    btn.textContent = `${label} (${count})`;
+    btn.onclick = () => { activeCategory = c; renderChips(); render(); };
+    box.appendChild(btn);
+  });
+}
+
+function getFiltered() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const month = document.getElementById('month').value;
+  const onlyMoney = document.getElementById('only-money').value === 'money';
+  return RECORDS.filter(r => {
+    if (activeCategory !== 'ALL' && r.category !== activeCategory) return false;
+    if (month && r.month !== month) return false;
+    if (onlyMoney && (r.amount === null || r.amount === undefined)) return false;
+    if (q) {
+      const text = `${r.newName} ${r.originalName} ${r.categoryLabel} ${r.summary} ${r.date}`.toLowerCase();
+      if (!text.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function formatMoney(n) {
+  return '¥' + Number(n).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function render() {
+  const list = getFiltered();
+  const moneyItems = list.filter(r => r.amount !== null && r.amount !== undefined);
+  const totalMoney = moneyItems.reduce((sum, r) => sum + Number(r.amount), 0);
+  const cats = new Set(list.map(r => r.category));
+  const dates = list.map(r => r.date).sort();
+
+  document.getElementById('kpi-count').textContent = RECORDS.length;
+  document.getElementById('kpi-shown').textContent = `当前筛选命中 ${list.length} 份`;
+  document.getElementById('kpi-money').textContent = formatMoney(totalMoney);
+  document.getElementById('kpi-money-count').textContent = `含金额票据 ${moneyItems.length} 份`;
+  document.getElementById('kpi-cats').textContent = cats.size;
+  document.getElementById('kpi-span').textContent = dates.length ? `${dates[0]} ～ ${dates[dates.length - 1]}` : '-';
+
+  // 分类汇总条
+  const barBox = document.getElementById('cat-bars');
+  const grouped = {};
+  list.forEach(r => {
+    if (!grouped[r.categoryLabel]) grouped[r.categoryLabel] = { count: 0, money: 0 };
+    grouped[r.categoryLabel].count += 1;
+    if (r.amount) grouped[r.categoryLabel].money += Number(r.amount);
+  });
+  barBox.innerHTML = Object.entries(grouped).map(([name, info]) => {
+    const pct = list.length ? Math.round(info.count / list.length * 100) : 0;
+    const sub = info.money > 0 ? `金额汇总 ${formatMoney(info.money)}` : `占比 ${pct}%`;
+    return `<div class="bar-item">
+      <div class="bar-top"><span>${escapeHtml(name)}</span><span>${info.count} 份</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="bar-sub">${sub}</div>
+    </div>`;
+  }).join('');
+
+  // 表格明细
+  const tbody = document.getElementById('rows');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">没有匹配的归档文件，试试清空搜索词或切换月份。</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(r => `
+    <tr>
+      <td class="mono">${escapeHtml(r.date)}</td>
+      <td><span class="tag">${escapeHtml(r.categoryLabel)}</span></td>
+      <td>
+        <div class="new-name">${escapeHtml(r.newName)}</div>
+        <div class="old-name">原文件：${escapeHtml(r.originalName)}</div>
+        <div class="summary-text">${escapeHtml(r.summary)}</div>
+      </td>
+      <td>${r.amount !== null && r.amount !== undefined ? `<span class="tag tag-money">${formatMoney(r.amount)}</span>` : '<span style="color:#A0AAA6">—</span>'}</td>
+      <td class="mono">${escapeHtml(r.ext)} · ${escapeHtml(r.sizeText)}</td>
+    </tr>
+  `).join('');
+}
+
+function resetFilters() {
+  activeCategory = 'ALL';
+  document.getElementById('q').value = '';
+  document.getElementById('month').value = '';
+  document.getElementById('only-money').value = 'all';
+  renderChips();
+  render();
+}
+
+function exportCSV() {
+  const list = getFiltered();
+  const headers = ['日期', '类别', '规范新文件名', '原文件名', '识别金额(元)', '类型', '归档路径', '内容摘要'];
+  const rows = list.map(r => [
+    r.date, r.categoryLabel, r.newName, r.originalName,
+    r.amount ?? '', r.ext, r.relativePath, r.summary
+  ]);
+  const csv = '\uFEFF' + [headers, ...rows].map(row =>
+    row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')
+  ).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `归档资料清单_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+initControls();
+</script>
+</body>
+</html>

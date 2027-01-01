@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2027 个人目标与每周习惯复盘面板（深色专注分叉版）</title>
+<link rel="icon" type="image/jpeg" href="assets/app-icon.jpg" />
+<style>
+  :root {
+    --bg: #0E1113;
+    --paper: #161B1E;
+    --surface: #1C2327;
+    --ink: #EDF2F0;
+    --muted: #93A09C;
+    --line: #283238;
+    --sage: #3FB98F;
+    --sage-soft: rgba(63, 185, 143, 0.14);
+    --orange: #F08B4B;
+    --orange-soft: rgba(240, 139, 75, 0.16);
+    --heat-0: #212A2F;
+    --heat-1: #1C4B3D;
+    --heat-2: #28755E;
+    --heat-3: #3FB98F;
+    --heat-4: #F08B4B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    padding: 24px 18px 64px;
+  }
+  .shell { max-width: 1120px; margin: 0 auto; }
+  .hero {
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: linear-gradient(135deg, #171E22 0%, #12171A 60%, #1A2422 100%);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+  }
+  .brand-row { display: flex; align-items: center; gap: 14px; }
+  .app-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1px solid #303C42;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sage);
+    background: var(--sage-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  h1 { margin: 4px 0 0; font-size: 24px; letter-spacing: -0.02em; }
+  .hero-desc { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: #232C31; }
+  .btn-sage { background: var(--sage); border-color: var(--sage); color: #0B1411; }
+  .btn-orange { background: var(--orange); border-color: var(--orange); color: #190D05; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 18px;
+  }
+  .stat-k { font-size: 12.5px; color: var(--muted); }
+  .stat-v { font-size: 26px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .stat-v.sage { color: var(--sage); }
+  .stat-v.orange { color: var(--orange); }
+  .stat-s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+  .card-title { margin: 0; font-size: 17px; font-weight: 700; }
+  .card-sub { font-size: 12.5px; color: var(--muted); }
+  .goal-item {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 14px 15px;
+    margin-bottom: 12px;
+  }
+  .goal-top { display: flex; justify-content: space-between; align-items: center; }
+  .goal-tag { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--sage-soft); color: var(--sage); }
+  .goal-tag.warm { background: var(--orange-soft); color: var(--orange); }
+  .goal-name { font-size: 15px; font-weight: 700; margin: 6px 0 4px; }
+  .goal-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .bar { height: 7px; border-radius: 99px; background: #263137; overflow: hidden; }
+  .bar-in { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--sage), #67D9B1); }
+  .pct { font-size: 12.5px; font-weight: 700; color: var(--sage); }
+  .milestones { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .ms { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+  .ms input { accent-color: var(--sage); width: 15px; height: 15px; }
+  .ms.done span { text-decoration: line-through; color: #677470; }
+  .habit-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); margin-bottom: 9px;
+  }
+  .habit-name { font-size: 14px; font-weight: 600; }
+  .habit-streak { font-size: 12px; color: var(--muted); }
+  .days { display: flex; gap: 5px; }
+  .day-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
+    background: #14191C; color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .day-btn.on { background: var(--sage); border-color: var(--sage); color: #0B1411; }
+  .day-btn.today { box-shadow: inset 0 0 0 1.5px var(--orange); }
+  .heatmap-wrap { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .heatmap-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12.5px; color: var(--muted); }
+  .heatmap { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
+  .hm-col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 5px; }
+  .hm-cell { aspect-ratio: 1; border-radius: 4px; background: var(--heat-0); }
+  .hm-1 { background: var(--heat-1); }
+  .hm-2 { background: var(--heat-2); }
+  .hm-3 { background: var(--heat-3); }
+  .hm-4 { background: var(--heat-4); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  textarea, select {
+    width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px;
+    font-size: 13.5px; background: #12171A; color: var(--ink); font-family: inherit;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  .saved-tip { font-size: 12px; color: var(--sage); }
+  @media (max-width: 860px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hero">
+    <div class="brand-row">
+      <img class="app-icon" src="assets/app-icon.jpg" alt="2027 深色专注面板图标" />
+      <div>
+        <span class="pill">● Fork 分叉版 · 深色专注模式（夜间复盘护眼）</span>
+        <h1>2027 个人目标与每周习惯复盘</h1>
+        <p class="hero-desc">与浅色纸张版共享同一份本地数据（localStorage），按习惯自由切换日间 / 夜间界面。</p>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-sage" onclick="exportMarkdown()">导出 Markdown 周报</button>
+      <button class="btn" onclick="exportJSON()">导出 JSON 备份</button>
+      <a class="btn" href="index.html" style="text-decoration:none;">切回浅色纸张版</a>
+    </div>
+  </header>
+
+  <section class="stats-row">
+    <div class="stat"><div class="stat-k">年度核心目标</div><div class="stat-v sage" id="st-goals">0</div><div class="stat-s" id="st-ms"></div></div>
+    <div class="stat"><div class="stat-k">年度总进度</div><div class="stat-v" id="st-pct">0%</div><div class="stat-s">实时联动计算</div></div>
+    <div class="stat"><div class="stat-k">本周习惯打卡率</div><div class="stat-v orange" id="st-habit">0%</div><div class="stat-s" id="st-habit-sub"></div></div>
+    <div class="stat"><div class="stat-k">已沉淀周复盘</div><div class="stat-v" id="st-weeks">1 周</div><div class="stat-s">深色护眼模式</div></div>
+  </section>
+
+  <main class="main-grid">
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <div><h2 class="card-title">一、2027 年度核心目标拆解</h2><div class="card-sub">与主版本数据完全互通</div></div>
+        </div>
+        <div id="goals-list"></div>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <div><h2 class="card-title">二、本周习惯打卡与近 12 周热力图</h2><div class="card-sub">夜间复盘高频打卡视图</div></div>
+        </div>
+        <div id="habits-list"></div>
+        <div class="heatmap-wrap">
+          <div class="heatmap-head"><span>最近 12 周习惯完成热力图</span><span>深绿→琥珀橙代表强度递增</span></div>
+          <div class="heatmap" id="heatmap"></div>
+        </div>
+      </section>
+    </div>
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <div><h2 class="card-title">三、每周复盘卡片</h2><div class="card-sub">睡前 5 分钟收尾</div></div>
+          <select id="week-select" style="width:auto;" onchange="switchWeek()"></select>
+        </div>
+        <div class="field"><label>本周做得最顺的一件事（高光）</label><textarea id="rev-win" oninput="saveReview()"></textarea></div>
+        <div class="field"><label>本周卡住或浪费时间的地方（阻力）</label><textarea id="rev-blocker" oninput="saveReview()"></textarea></div>
+        <div class="field"><label>下周只死磕一件最重要的事（聚焦）</label><textarea id="rev-next" oninput="saveReview()"></textarea></div>
+        <span class="saved-tip" id="save-status">● 与主版本共享本地存储，实时保存</span>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+const STORAGE_KEY = 'ag_2027_goal_tracker_v1';
+const DAYS = ['一','二','三','四','五','六','日'];
+function defaultState() {
+  return {
+    goals: [
+      { id:'g1', tag:'职业与技能', warm:false, title:'用 AI 工作流把重复办公耗时砍掉一半', note:'整理本地资料、自动汇总周报、沉淀个人可复用工具库', milestones:[{text:'搭建本地文件自动归档与报销查询看板',done:true},{text:'配置好个人 GEMINI.md 规则与 5 条常用提示词',done:true},{text:'上线 1 个每周五自动扫文档生成周报草稿的定时任务',done:false},{text:'年中复盘并整理出 3 个团队也能直接用的小工具',done:false}] },
+      { id:'g2', tag:'健康与精力', warm:true, title:'全年稳定运动 120 次，23:30 前放下手机', note:'每周 3 次 40 分钟力量或有氧，减少熬夜刷手机', milestones:[{text:'连续 4 周保持每周至少 3 次运动打卡',done:true},{text:'完成年度体检并把维生素 D 指标拉回正常范围',done:false},{text:'跑通 1 次 10 公里轻松配速不喘',done:false}] },
+      { id:'g3', tag:'阅读与输出', warm:false, title:'精读 15 本好书，沉淀 12 篇可复用的长复盘', note:'少刷碎片信息，每本书至少留下 1 页自己的笔记', milestones:[{text:'整理完 2027 书单并按季度排期',done:true},{text:'Q1 完成前 4 本书的阅读与行动清单',done:false},{text:'发布 6 篇面向普通人的实战效率复盘',done:false}] }
+    ],
+    habits: [
+      { id:'h1', name:'运动 30 分钟以上', days:[1,0,1,0,1,0,0] },
+      { id:'h2', name:'23:30 前放下手机睡觉', days:[1,1,1,0,1,0,0] },
+      { id:'h3', name:'深度阅读或写作 25 分钟', days:[1,1,0,1,1,0,0] },
+      { id:'h4', name:'清零桌面与下载文件夹', days:[0,1,0,1,1,0,0] }
+    ],
+    heatmap: [1,2,3,2,1,0,2, 2,3,3,4,2,1,2, 3,2,2,3,3,2,1, 1,2,3,3,4,2,2, 2,3,4,3,2,1,2, 3,3,4,4,3,2,2, 2,2,3,3,3,1,2, 3,4,3,4,3,2,3, 2,3,3,2,3,2,1, 3,4,4,3,3,2,3, 4,3,4,4,3,2,3, 3,4,4,3,4,0,0],
+    currentWeek: '2027-W01',
+    reviews: { '2027-W01': { win:'用反重力把积灰两个月的 14 份发票、合同和周报一口气理顺，还顺手做成了打开浏览器就能搜的本地报销看板。', blocker:'周三晚上因为刷短视频推迟了入睡时间，导致周四上午专注度明显下滑。', next:'把每周五下午 5 点的自动周报定时任务跑通，并守住连续 5 天 23:30 前放下手机。' } }
+  };
+}
+let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState(); } catch(e){ return defaultState(); } })();
+function esc(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function renderAll(){
+  const totalMs = state.goals.reduce((s,g)=>s+g.milestones.length,0);
+  const doneMs = state.goals.reduce((s,g)=>s+g.milestones.filter(m=>m.done).length,0);
+  document.getElementById('st-goals').textContent = state.goals.length;
+  document.getElementById('st-ms').textContent = `里程碑完成 ${doneMs} / ${totalMs}`;
+  document.getElementById('st-pct').textContent = (totalMs?Math.round(doneMs/totalMs*100):0)+'%';
+  const totalSlots = state.habits.length*7, doneSlots = state.habits.reduce((s,h)=>s+h.days.filter(Boolean).length,0);
+  document.getElementById('st-habit').textContent = (totalSlots?Math.round(doneSlots/totalSlots*100):0)+'%';
+  document.getElementById('st-habit-sub').textContent = `本周已完成 ${doneSlots} / ${totalSlots} 次`;
+  document.getElementById('st-weeks').textContent = Object.keys(state.reviews).length+' 周';
+  document.getElementById('goals-list').innerHTML = state.goals.map((g,gi)=>{
+    const d=g.milestones.filter(m=>m.done).length, p=g.milestones.length?Math.round(d/g.milestones.length*100):0;
+    return `<div class="goal-item"><div class="goal-top"><span class="goal-tag ${g.warm?'warm':''}">${esc(g.tag)}</span><span class="pct">${p}%</span></div><div class="goal-name">${esc(g.title)}</div><div class="goal-meta">${esc(g.note)}</div><div class="bar"><div class="bar-in" style="width:${p}%"></div></div><div class="milestones">${g.milestones.map((m,mi)=>`<label class="ms ${m.done?'done':''}"><input type="checkbox" ${m.done?'checked':''} onchange="toggleMs(${gi},${mi})"/><span>${esc(m.text)}</span></label>`).join('')}</div></div>`;
+  }).join('');
+  document.getElementById('habits-list').innerHTML = state.habits.map((h,hi)=>`<div class="habit-row"><div><div class="habit-name">${esc(h.name)}</div><div class="habit-streak">本周已打卡 ${h.days.filter(Boolean).length} / 7 天</div></div><div class="days">${DAYS.map((d,di)=>`<button class="day-btn ${h.days[di]?'on':''} ${di===4?'today':''}" onclick="toggleDay(${hi},${di})">${d}</button>`).join('')}</div></div>`).join('');
+  let hm=''; for(let w=0;w<12;w++){ hm+='<div class="hm-col">'; for(let d=0;d<7;d++){ const v=state.heatmap[w*7+d]||0; hm+=`<div class="hm-cell ${v?'hm-'+Math.min(4,v):''}"></div>`; } hm+='</div>'; }
+  document.getElementById('heatmap').innerHTML = hm;
+  const weeks = Object.keys(state.reviews).sort().reverse();
+  document.getElementById('week-select').innerHTML = weeks.map(w=>`<option value="${esc(w)}" ${w===state.currentWeek?'selected':''}>${esc(w)}</option>`).join('');
+  const cur = state.reviews[state.currentWeek] || {win:'',blocker:'',next:''};
+  document.getElementById('rev-win').value = cur.win; document.getElementById('rev-blocker').value = cur.blocker; document.getElementById('rev-next').value = cur.next;
+}
+function toggleMs(gi,mi){ state.goals[gi].milestones[mi].done=!state.goals[gi].milestones[mi].done; persist(); renderAll(); }
+function toggleDay(hi,di){ state.habits[hi].days[di]=state.habits[hi].days[di]?0:1; persist(); renderAll(); }
+function switchWeek(){ state.currentWeek=document.getElementById('week-select').value; renderAll(); }
+function saveReview(){ state.reviews[state.currentWeek]={win:document.getElementById('rev-win').value,blocker:document.getElementById('rev-blocker').value,next:document.getElementById('rev-next').value}; persist(); }
+function exportJSON(){ const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='2027_backup.json'; a.click(); }
+function exportMarkdown(){ const c=state.reviews[state.currentWeek]||{win:'',blocker:'',next:''}; const md=`# ${state.currentWeek} 周复盘\n\n- 高光：${c.win}\n- 阻力：${c.blocker}\n- 下周重点：${c.next}\n`; const b=new Blob([md],{type:'text/markdown'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`${state.currentWeek}.md`; a.click(); }
+renderAll();
+</script>
+</body>
+</html>
